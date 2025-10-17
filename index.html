@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plantilla de búsqueda avanzada para Research Rabbit – Carlos Bravo Reyes</title>
+  <meta name="description" content="Plantilla HTML5 para diseñar búsquedas académicas en Research Rabbit con palabras clave, operadores booleanos, rúbrica y pauta PDF.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔎</text></svg>">
+  <style>
+    :root{
+      --bg:#0b132b; --panel:#1c2541; --ink:#e0e6ff; --muted:#a9b3d1; --accent:#5bc0be; --accent2:#3a86ff; --warn:#ffd166;
+      --ok:#06d6a0; --error:#ef476f;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+    header{position:sticky;top:0;z-index:10;background:linear-gradient(0deg, rgba(11,19,43,0.3),rgba(11,19,43,0.9));backdrop-filter: blur(8px)}
+    .wrap{max-width:1100px;margin:0 auto;padding:12px}
+    h1{font-size:1.35rem;margin:8px 0 2px}
+    h2{font-size:1.05rem;margin:18px 0 6px;color:var(--warn)}
+    h3{font-size:0.95rem;margin:14px 0 6px;color:var(--accent)}
+    p,li,label,small{color:var(--muted)}
+    .grid{display:grid;gap:10px}
+    @media(min-width:840px){.grid.cols-2{grid-template-columns:1fr 1fr}}
+    .card{background:var(--panel);border:1px solid #2b355d;border-radius:14px;padding:14px;box-shadow:0 10px 18px rgba(0,0,0,0.25)}
+    input[type="text"],input[type="number"],textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2b355d;background:#0e1738;color:var(--ink)}
+    textarea{min-height:88px;resize:vertical}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{appearance:none;border:1px solid #32407c;background:#101a40;color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer;transition:transform .04s ease, background .2s}
+    .btn:hover{background:#152158}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{border-color:var(--accent2);background:linear-gradient(180deg,#16245a,#0e1738)}
+    .btn.good{border-color:var(--ok)}
+    .btn.warn{border-color:var(--warn)}
+    .btn.danger{border-color:var(--error)}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px dashed #3b4a85;color:#cfe1ff}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+    .box{border:1px dashed #3b4a85;border-radius:12px;padding:10px}
+    .chips{display:flex;flex-wrap:wrap;gap:6px}
+    .chip{border:1px solid #44559d;border-radius:999px;padding:4px 10px;font-size:.85rem;color:#d8e0ff}
+    .footer{opacity:.7;text-align:center;font-size:.9rem;margin:22px 0 40px}
+    .footer a{color:var(--accent2);text-decoration:none}
+    .footer a:hover{text-decoration:underline}
+    .tip{border-left:3px solid var(--accent);padding-left:10px;margin:8px 0}
+    .sticky-actions{position:sticky;bottom:0;z-index:15;background:linear-gradient(180deg, rgba(28,37,65,0), rgba(28,37,65,0.98));padding:10px;border-top:1px solid #2b355d}
+    @media print{.sticky-actions,.tip,header{display:none}}
+    header .brand{display:flex;align-items:center;gap:12px}
+    header .brand img{height:42px;width:auto;border-radius:8px;border:1px solid #2b355d;background:#0e1738;padding:4px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <img id="logoHeader" src="https://upload.wikimedia.org/wikipedia/commons/3/38/CreativeCommons_by-nc-sa.svg" alt="Logo Observatorio">
+        <div>
+          <h1>Plantilla de búsqueda avanzada para Research Rabbit</h1>
+          <small class="muted"><strong>Autor: Carlos Bravo Reyes</strong> • <span id="instHeader">Observatorio de Tecnología e Innovación Educativa</span></small>
+        </div>
+      </div>
+      <p class="muted">Guía estructurada para formular palabras clave, construir cadenas booleanas y configurar tu colección semilla. Optimizada para móvil y escritorio.</p>
+    </div>
+  </header>
+
+  <main class="wrap grid cols-2">
+    <!-- 0. Identidad y metadatos -->
+    <section class="card" aria-labelledby="secBrand">
+      <h2 id="secBrand">0. Identidad y metadatos</h2>
+      <div class="grid cols-2">
+        <label>Nombre de la institución o proyecto
+          <input id="institucion" type="text" placeholder="Observatorio de Tecnología e Innovación Educativa" />
+        </label>
+        <label>URL del logo (PNG/JPG con fondo transparente recomendado)
+          <input id="logoURL" type="text" placeholder="https://.../logo.png" />
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnAplicarBrand">Aplicar en encabezado</button>
+      </div>
+      <small class="muted">El logo se mostrará arriba. Los datos se guardan en este dispositivo.</small>
+    </section>
+
+    <!-- 1. Definición conceptual -->
+    <section class="card" aria-labelledby="sec1">
+      <h2 id="sec1">1. Marco conceptual y palabras clave</h2>
+      <div class="grid">
+        <label>Tema central
+          <input id="tema" type="text" placeholder="Ej.: Inteligencia artificial en educación superior" />
+        </label>
+        <div class="grid cols-2">
+          <label>Población/Contexto
+            <input id="poblacion" type="text" placeholder="Ej.: docentes universitarios, Latinoamérica" />
+          </label>
+          <label>Dimensión/Variable clave
+            <input id="variable" type="text" placeholder="Ej.: pensamiento crítico, evaluación" />
+          </label>
+        </div>
+        <div class="grid cols-2">
+          <label>Palabras clave en español
+            <textarea id="kwES" placeholder="Separadas por coma. Ej.: inteligencia artificial, educación superior, evaluación, pensamiento crítico"></textarea>
+          </label>
+          <label>Keywords in English
+            <textarea id="kwEN" placeholder="Comma-separated. E.g., artificial intelligence, higher education, assessment, critical thinking"></textarea>
+          </label>
+        </div>
+        <div class="grid cols-2">
+          <label>Sinónimos/variantes ES
+            <textarea id="synES" placeholder="Ej.: IA, aprendizaje automático, universidades, docencia"></textarea>
+          </label>
+          <label>Synonyms/variants EN
+            <textarea id="synEN" placeholder="E.g., AI, machine learning, universities, teaching"></textarea>
+          </label>
+        </div>
+        <div class="tip">
+          <strong>Sugerencia:</strong> empieza en inglés para mayor cobertura y repite en español para ajustar el foco regional. Prueba en ChatGPT o Gemini, solicitando la información que necesitas.
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Construcción booleana -->
+    <section class="card" aria-labelledby="sec2">
+      <h2 id="sec2">2. Constructor de cadena booleana</h2>
+      <p>Selecciona cómo combinar términos. El generador aplica comillas a frases multi-palabra y agrupa con paréntesis cuando usas OR.</p>
+      <div class="grid">
+        <div class="grid cols-2">
+          <label>Campo A (tema principal)
+            <input id="campoA" type="text" placeholder='Ej.: "Artificial Intelligence"' />
+          </label>
+          <select id="opAB" aria-label="operador AB">
+            <option value="AND">AND</option>
+            <option value="OR">OR</option>
+            <option value="NOT">NOT</option>
+          </select>
+          <label>Campo B (variable)
+            <input id="campoB" type="text" placeholder='Ej.: "Critical Thinking"' />
+          </label>
+          <select id="opBC" aria-label="operador BC">
+            <option value="AND">AND</option>
+            <option value="OR">OR</option>
+            <option value="NOT">NOT</option>
+          </select>
+          <label>Campo C (contexto)
+            <input id="campoC" type="text" placeholder='Ej.: "Higher Education"' />
+          </label>
+        </div>
+        <label>Términos a excluir con NOT
+          <input id="excluir" type="text" placeholder='Ej.: robotics, K-12, healthcare' />
+        </label>
+        <div class="row">
+          <button class="btn primary" id="btnGenerar">Generar cadena</button>
+          <button class="btn good" id="btnCopiar">Copiar</button>
+          <button class="btn warn" id="btnGuardar">Guardar</button>
+          <button class="btn" id="btnLimpiar">Limpiar</button>
+        </div>
+        <label>Cadena generada para usar en Research Rabbit y bases externas
+          <textarea id="salida" class="mono" placeholder='Aquí aparecerá la cadena booleana' readonly></textarea>
+        </label>
+        <div class="grid cols-2">
+          <div>
+            <h3>Versión enfocada (precisión)</h3>
+            <div id="precision" class="box mono" aria-live="polite"></div>
+          </div>
+          <div>
+            <h3>Versión amplia (recuperación)</h3>
+            <div id="recall" class="box mono" aria-live="polite"></div>
+          </div>
+        </div>
+        <small class="muted">Puedes pegar estas cadenas en el buscador inicial para localizar el artículo semilla, o reutilizarlas en Google Scholar, Scopus, Dimensions, etc.</small>
+      </div>
+    </section>
+
+    <!-- 3. Semilla y colección -->
+    <section class="card" aria-labelledby="sec3">
+      <h2 id="sec3">3. Artículo semilla y colección en Research Rabbit</h2>
+      <div class="grid">
+        <label>Título exacto del paper o DOI
+          <input id="seed" type="text" placeholder="Pega aquí el título o DOI si ya tienes un candidato" />
+        </label>
+        <div class="chips" aria-label="pasos">
+          <span class="chip">Collections → New Collection</span>
+          <span class="chip">Busca con la cadena</span>
+          <span class="chip">Añade 1–3 papers semilla</span>
+          <span class="chip">Explora Similar Works</span>
+          <span class="chip">Cited by / References</span>
+          <span class="chip">Co-authors / Venues</span>
+        </div>
+        <div class="tip">
+          <strong>Consejo:</strong> usa dos semillas distintas para evitar sesgo por una sola línea de investigación.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Filtros -->
+    <section class="card" aria-labelledby="sec4">
+      <h2 id="sec4">4. Filtros sugeridos</h2>
+      <div class="grid cols-2">
+        <label>Año desde
+          <input id="y1" type="number" min="1900" max="2100" placeholder="2019" />
+        </label>
+        <label>Año hasta
+          <input id="y2" type="number" min="1900" max="2100" placeholder="2025" />
+        </label>
+        <label>Revistas o venues prioritarios
+          <input id="venues" type="text" placeholder="Ej.: Computers & Education; British Journal of Educational Technology" />
+        </label>
+        <label>Áreas temáticas / etiquetas
+          <input id="areas" type="text" placeholder="Ej.: EdTech, HCI, Assessment" />
+        </label>
+      </div>
+      <div class="tip">En Research Rabbit aplica primero el rango de años para eliminar ruido, luego refina por autores o venues.</div>
+    </section>
+
+    <!-- 5. Lista de control -->
+    <section class="card" aria-labelledby="sec5">
+      <h2 id="sec5">5. Lista de control rápida</h2>
+      <ul>
+        <li><input type="checkbox" id="chk1"/> <label for="chk1">Probé la búsqueda en inglés y en español en sesiones distintas.</label></li>
+        <li><input type="checkbox" id="chk2"/> <label for="chk2">Usé al menos dos términos con AND y sinónimos con OR.</label></li>
+        <li><input type="checkbox" id="chk3"/> <label for="chk3">Excluí dominios no deseados con NOT.</label></li>
+        <li><input type="checkbox" id="chk4"/> <label for="chk4">Elegí 1–3 artículos semilla de alta calidad y distinto enfoque.</label></li>
+        <li><input type="checkbox" id="chk5"/> <label for="chk5">Exploré Similar Works, Cited by y Co-authors.</label></li>
+        <li><input type="checkbox" id="chk6"/> <label for="chk6">Ajusté filtros por año, venues y áreas.</label></li>
+      </ul>
+      <div class="row">
+        <button class="btn" id="btnExport">Exportar datos (.txt)</button>
+        <button class="btn" id="btnPrint">Imprimir / PDF</button>
+      </div>
+    </section>
+
+    <!-- 6. Rúbrica docente -->
+    <section class="card" aria-labelledby="secRub">
+      <h2 id="secRub">6. Rúbrica para evaluar la calidad de la búsqueda</h2>
+      <div class="box">
+        <p class="muted">Criterios sugeridos para calificar de 0 a 3. Puedes ajustar descripciones.</p>
+        <div class="grid">
+          <label>C1. Formulación de palabras clave y sinónimos
+            <textarea id="rubC1">0: sin estrategia; 1: lista básica sin sinónimos; 2: incluye sinónimos en EN/ES; 3: variedad controlada con equivalencias y control de vocabulario</textarea>
+          </label>
+          <label>C2. Construcción booleana (AND/OR/NOT, comillas, paréntesis)
+            <textarea id="rubC2">0: sin operadores; 1: uso parcial y sin comillas; 2: operadores correctos y paréntesis ocasionales; 3: estructura impecable con exclusiones pertinentes</textarea>
+          </label>
+          <label>C3. Selección de semillas y exploración de la red
+            <textarea id="rubC3">0: sin semilla clara; 1: 1 semilla irrelevante; 2: 1–2 semillas relevantes; 3: 2–3 semillas de enfoques distintos + uso de Similar Works/Cited by/Co-authors</textarea>
+          </label>
+          <label>C4. Uso de filtros (años, venues, áreas)
+            <textarea id="rubC4">0: sin filtros; 1: rango temporal inadecuado; 2: filtros razonables; 3: filtros precisos y dinámicos según hallazgos</textarea>
+          </label>
+          <label>C5. Trazabilidad y registro de la búsqueda
+            <textarea id="rubC5">0: sin registro; 1: notas dispersas; 2: registro básico; 3: registro sistemático, exportado y replicable</textarea>
+          </label>
+        </div>
+        <div class="row">
+          <label>Puntaje total (0–15)
+            <input id="rubTotal" type="number" min="0" max="15" placeholder="0" />
+          </label>
+          <label>Nivel global
+            <select id="rubNivel">
+              <option>Inicial</option>
+              <option>En desarrollo</option>
+              <option>Competente</option>
+              <option>Excelente</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnRubReset">Restablecer rúbrica</button>
+      </div>
+    </section>
+
+    <!-- 7. Ejemplos guiados -->
+    <section class="card" aria-labelledby="sec6">
+      <h2 id="sec6">7. Ejemplos guiados</h2>
+      <details>
+        <summary class="pill">IA generativa, pensamiento crítico y universidad</summary>
+        <div class="box mono" style="margin-top:8px">
+("Artificial Intelligence" OR "Generative AI" OR "Large Language Models" OR LLM) AND ("Critical Thinking" OR "Higher-order Thinking") AND ("Higher Education" OR university OR undergraduate) NOT robotics NOT "K-12"
+        </div>
+      </details>
+      <details>
+        <summary class="pill">Evaluación educativa con IA</summary>
+        <div class="box mono" style="margin-top:8px">
+("AI-assisted assessment" OR "automated scoring" OR "AI feedback") AND (assessment OR evaluation) AND ("Higher Education" OR "teacher education") NOT "plagiarism detection"
+        </div>
+      </details>
+      <details>
+        <summary class="pill">Competencias digitales docentes</summary>
+        <div class="box mono" style="margin-top:8px">
+("digital competence" OR "digital literacy") AND (teachers OR faculty) AND (framework OR model) NOT K-12
+        </div>
+      </details>
+    </section>
+
+    <!-- 8. Bloque de cita APA -->
+    <section class="card" aria-labelledby="secCita">
+      <h2 id="secCita">8. Bloque de cita automática (formato APA)</h2>
+      <p>Introduce los datos del artículo semilla y genera su cita en formato APA 7.</p>
+      <div class="grid cols-2">
+        <label>Autor(es)
+          <input id="autorAPA" type="text" placeholder="Apellido, N. N.; Apellido, N. N." />
+        </label>
+        <label>Año
+          <input id="anioAPA" type="number" placeholder="2024" />
+        </label>
+        <label>Título del artículo
+          <input id="tituloAPA" type="text" placeholder="Título del artículo" />
+        </label>
+        <label>Nombre de la revista o fuente
+          <input id="revistaAPA" type="text" placeholder="Nombre de la revista" />
+        </label>
+        <label>DOI o URL
+          <input id="doiAPA" type="text" placeholder="https://doi.org/..." />
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnGenerarAPA">Generar cita APA</button>
+        <button class="btn good" id="btnCopiarAPA">Copiar cita</button>
+      </div>
+      <label>Cita generada (APA 7)
+        <textarea id="citaAPA" class="mono" placeholder="Aquí aparecerá la cita generada" readonly></textarea>
+      </label>
+    </section>
+
+    <!-- 9. Errores frecuentes -->
+    <section class="card" aria-labelledby="sec7">
+      <h2 id="sec7">8. Errores frecuentes del estudiante y correcciones</h2>
+      <details>
+        <summary class="pill">Buscar sin comillas frases de varias palabras</summary>
+        <div class="tip">
+          Problema: el motor interpreta cada palabra por separado y aumenta el ruido.
+          <br>Corrección: encierra en comillas las frases clave. Ej.: "teacher training", "higher education".
+        </div>
+      </details>
+      <details>
+        <summary class="pill">Usar solo un idioma</summary>
+        <div class="tip">
+          Problema: se pierden artículos relevantes indexados en inglés.
+          <br>Corrección: realiza dos sesiones de búsqueda, una en inglés y otra en español, con sinónimos propios de cada idioma.
+        </div>
+      </details>
+      <details>
+        <summary class="pill">Abusar de OR sin agrupar</summary>
+        <div class="tip">
+          Problema: cambios en la precedencia lógica alteran la intención.
+          <br>Corrección: agrupa con paréntesis las alternativas. Ej.: ("Artificial Intelligence" OR "Generative AI").
+        </div>
+      </details>
+      <details>
+        <summary class="pill">No excluir dominios no deseados</summary>
+        <div class="tip">
+          Problema: aparecen resultados de niveles educativos o áreas ajenas.
+          <br>Corrección: añade NOT y términos a excluir. Ej.: NOT robotics NOT "K-12".
+        </div>
+      </details>
+      <details>
+        <summary class="pill">Elegir una sola semilla</summary>
+        <div class="tip">
+          Problema: sesgo hacia una línea de trabajo específica.
+          <br>Corrección: incorpora dos o tres artículos semilla de enfoques distintos y compara redes de autores.
+        </div>
+      </details>
+      <details>
+        <summary class="pill">No ajustar filtros temporales</summary>
+        <div class="tip">
+          Problema: mezcla literatura histórica con desarrollos recientes.
+          <br>Corrección: define un rango de años congruente con el estado del arte y actualízalo durante la exploración.
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <div class="sticky-actions">
+    <div class="wrap row">
+      <span class="muted">Acciones rápidas:</span>
+      <button class="btn primary" id="btnGenerar2">Generar</button>
+      <button class="btn good" id="btnCopiar2">Copiar</button>
+      <button class="btn warn" id="btnGuardar2">Guardar</button>
+      <button class="btn danger" id="btnLimpiar2">Limpiar</button>
+      <button class="btn" id="btnPautaPDF">Pauta PDF</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <small>
+      © 2025 Observatorio de Tecnología e Innovación Educativa – Carlos Bravo Reyes.<br>
+      Plantilla educativa para formular búsquedas en Research Rabbit bajo licencia
+      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.<br>
+      Blog: <a href="https://366-dias.blogspot.com/" target="_blank" rel="noopener">366-dias.blogspot.com</a>
+    </small>
+  </footer>
+
+  <script>
+    const $ = (sel)=>document.querySelector(sel);
+    const LSKEY = 'rrabbit-template-v1';
+    const BRANDKEY = 'rrabbit-brand-v1';
+    const RUBKEY = 'rrabbit-rubrica-v1';
+
+    function normalizeTerm(t){
+      if(!t) return '';
+      const term=t.trim();
+      const hasSpace = /\s/.test(term);
+      const quoted = hasSpace && !/^".*"$/.test(term) ? `"${term}"` : term;
+      return quoted;
+    }
+
+    function splitToArray(v){ return (v||'').split(/[,;\n]/).map(s=>s.trim()).filter(Boolean) }
+    function orGroup(arr){
+      if(arr.length===0) return '';
+      const norm = arr.map(normalizeTerm);
+      if(norm.length===1) return norm[0];
+      return '('+ norm.join(' OR ') +')';
+    }
+
+    function build(){
+      const campoA = $('#campoA').value.trim();
+      const campoB = $('#campoB').value.trim();
+      const campoC = $('#campoC').value.trim();
+      const opAB = $('#opAB').value;
+      const opBC = $('#opBC').value;
+      const excluir = splitToArray($('#excluir').value);
+
+      const parts = [];
+      if(campoA) parts.push(normalizeTerm(campoA));
+      if(campoB) parts.push(opAB, normalizeTerm(campoB));
+      if(campoC) parts.push(opBC, normalizeTerm(campoC));
+
+      let base = parts.filter(Boolean).join(' ');
+      if(excluir.length){ base += ' ' + excluir.map(t=>`NOT ${normalizeTerm(t)}`).join(' '); }
+      $('#salida').value = base;
+
+      const kwEN = splitToArray($('#kwEN').value);
+      const synEN = splitToArray($('#synEN').value);
+      const kwES = splitToArray($('#kwES').value);
+      const synES = splitToArray($('#synES').value);
+
+      const grupoEN = orGroup([...kwEN, ...synEN]);
+      const grupoES = orGroup([...kwES, ...synES]);
+
+      const varKey = normalizeTerm($('#variable').value);
+      const ctxKey = normalizeTerm($('#poblacion').value);
+
+      const notStr = excluir.length ? ' ' + excluir.map(t=>`NOT ${normalizeTerm(t)}`).join(' ') : '';
+
+      const precision = [grupoEN || normalizeTerm($('#tema').value), varKey, ctxKey].filter(Boolean).join(' AND ') + notStr;
+      const recall = [orGroup([grupoEN, grupoES].filter(Boolean)), orGroup([varKey, ctxKey].filter(Boolean))].filter(Boolean).join(' AND ') + notStr;
+
+      $('#precision').textContent = precision.trim();
+      $('#recall').textContent = recall.trim();
+    }
+
+    function save(){
+      const data = {
+        tema: $('#tema').value, poblacion: $('#poblacion').value, variable: $('#variable').value,
+        kwES: $('#kwES').value, kwEN: $('#kwEN').value, synES: $('#synES').value, synEN: $('#synEN').value,
+        campoA: $('#campoA').value, campoB: $('#campoB').value, campoC: $('#campoC').value,
+        opAB: $('#opAB').value, opBC: $('#opBC').value, excluir: $('#excluir').value,
+        salida: $('#salida').value, seed: $('#seed').value,
+        y1: $('#y1').value, y2: $('#y2').value, venues: $('#venues').value, areas: $('#areas').value,
+        checks: [$('#chk1').checked,$('#chk2').checked,$('#chk3').checked,$('#chk4').checked,$('#chk5').checked,$('#chk6').checked]
+      };
+      localStorage.setItem(LSKEY, JSON.stringify(data));
+
+      const rub = { c1: $('#rubC1')?.value||'', c2: $('#rubC2')?.value||'', c3: $('#rubC3')?.value||'', c4: $('#rubC4')?.value||'', c5: $('#rubC5')?.value||'',
+                    total: $('#rubTotal')?.value||'', nivel: $('#rubNivel')?.value||'' };
+      localStorage.setItem(RUBKEY, JSON.stringify(rub));
+
+      toast('Guardado en este dispositivo', 'ok');
+    }
+
+    function load(){
+      const raw = localStorage.getItem(LSKEY);
+      if(raw){
+        try{
+          const d = JSON.parse(raw);
+          $('#tema').value=d.tema||''; $('#poblacion').value=d.poblacion||''; $('#variable').value=d.variable||'';
+          $('#kwES').value=d.kwES||''; $('#kwEN').value=d.kwEN||''; $('#synES').value=d.synES||''; $('#synEN').value=d.synEN||'';
+          $('#campoA').value=d.campoA||''; $('#campoB').value=d.campoB||''; $('#campoC').value=d.campoC||'';
+          $('#opAB').value=d.opAB||'AND'; $('#opBC').value=d.opBC||'AND'; $('#excluir').value=d.excluir||'';
+          $('#salida').value=d.salida||''; $('#seed').value=d.seed||'';
+          $('#y1').value=d.y1||''; $('#y2').value=d.y2||''; $('#venues').value=d.venues||''; $('#areas').value=d.areas||'';
+          const c=d.checks||[]; [$('#chk1'),$('#chk2'),$('#chk3'),$('#chk4'),$('#chk5'),$('#chk6')].forEach((el,i)=>el.checked=!!c[i]);
+        }catch(e){console.warn(e)}
+      }
+      const brandRaw = localStorage.getItem(BRANDKEY);
+      if(brandRaw){
+        try{
+          const b = JSON.parse(brandRaw);
+          $('#institucion').value = b.institucion||'Observatorio de Tecnología e Innovación Educativa';
+          $('#logoURL').value = b.logoURL||'https://upload.wikimedia.org/wikipedia/commons/3/38/CreativeCommons_by-nc-sa.svg';
+          applyBrand();
+        }catch(e){console.warn(e)}
+      } else {
+        $('#institucion').value = 'Observatorio de Tecnología e Innovación Educativa';
+        $('#logoURL').value = 'https://upload.wikimedia.org/wikipedia/commons/3/38/CreativeCommons_by-nc-sa.svg';
+        applyBrand();
+      }
+      const rubRaw = localStorage.getItem(RUBKEY);
+      if(rubRaw){
+        try{
+          const r = JSON.parse(rubRaw);
+          if($('#rubC1')){ $('#rubC1').value=r.c1||''; $('#rubC2').value=r.c2||''; $('#rubC3').value=r.c3||''; $('#rubC4').value=r.c4||''; $('#rubC5').value=r.c5||''; $('#rubTotal').value=r.total||''; $('#rubNivel').value=r.nivel||'Inicial'; }
+        }catch(e){console.warn(e)}
+      }
+      build();
+    }
+
+    function clearAll(){
+      document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(i=>i.value='');
+      [$('#chk1'),$('#chk2'),$('#chk3'),$('#chk4'),$('#chk5'),$('#chk6')].forEach(el=>el.checked=false);
+      $('#precision').textContent=''; $('#recall').textContent=''; $('#salida').value='';
+      toast('Campos vaciados');
+    }
+
+    async function copyText(){
+      const txt = $('#salida').value.trim();
+      if(!txt){ toast('No hay cadena para copiar','err'); return; }
+      try{ await navigator.clipboard.writeText(txt); toast('Cadena copiada'); }catch{ toast('No se pudo copiar','err') }
+    }
+
+    function exportTxt(){
+      const data = {
+        fecha: new Date().toISOString(),
+        cadena: $('#salida').value,
+        precision: $('#precision').textContent,
+        recall: $('#recall').textContent,
+        tema: $('#tema').value, poblacion: $('#poblacion').value, variable: $('#variable').value,
+        kwES: $('#kwES').value, kwEN: $('#kwEN').value, synES: $('#synES').value, synEN: $('#synEN').value,
+        filtros:{desde:$('#y1').value,hasta:$('#y2').value,venues:$('#venues').value,areas:$('#areas').value},
+        seed: $('#seed').value
+      };
+      const blob = new Blob(["Búsqueda avanzada Research Rabbit\n\n"+JSON.stringify(data,null,2)],{type:'text/plain'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='busqueda_research_rabbit.txt'; a.click(); URL.revokeObjectURL(a.href);
+      toast('Archivo .txt exportado');
+    }
+
+    function printNow(){ window.print(); }
+
+    function saveBrand(){
+      const data = { institucion: $('#institucion').value, logoURL: $('#logoURL').value };
+      localStorage.setItem(BRANDKEY, JSON.stringify(data));
+      toast('Branding guardado','ok');
+    }
+    function applyBrand(){
+      const inst = $('#institucion').value.trim();
+      const logo = $('#logoURL').value.trim();
+      const instHeader = document.getElementById('instHeader');
+      const logoHeader = document.getElementById('logoHeader');
+      if(instHeader) instHeader.textContent = inst || '';
+      if(logoHeader){
+        if(logo){ logoHeader.src = logo; logoHeader.style.display='block'; }
+        else { logoHeader.style.display='none'; }
+      }
+    }
+
+    function generatePDF(){
+      const data = JSON.parse(localStorage.getItem(LSKEY)||'{}');
+      const rub = JSON.parse(localStorage.getItem(RUBKEY)||'{}');
+      const brand = JSON.parse(localStorage.getItem(BRANDKEY)||'{}');
+      const w = window.open('', '_blank');
+      const css = `body{font:14px/1.5 system-ui,sans-serif;margin:24px;color:#111} h1{font-size:20px;margin:0 0 4px} h2{font-size:16px;margin:18px 0 8px} .muted{color:#555} .box{border:1px solid #ddd;border-radius:10px;padding:12px} .mono{font-family:ui-monospace,Consolas,monospace} table{width:100%;border-collapse:collapse} td,th{border:1px solid #ddd;padding:6px;text-align:left} header{display:flex;align-items:center;gap:10px} img{height:40px} small{color:#666}`;
+      const logoTag = brand.logoURL ? `<img src="${brand.logoURL}" alt="logo"/>` : '';
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Pauta de búsqueda</title><style>${css}</style></head><body>`);
+      w.document.write(`<header>${logoTag}<div><h1>Pauta de búsqueda en Research Rabbit</h1><small class="muted">${brand.institucion||''}</small></div></header>`);
+      w.document.write(`<h2>Resumen de la búsqueda</h2>`);
+      w.document.write(`<div class="box"><strong>Tema:</strong> ${data.tema||''}<br><strong>Variable:</strong> ${data.variable||''}<br><strong>Población/contexto:</strong> ${data.poblacion||''}<br><strong>Cadena principal:</strong> <span class="mono">${(data.salida||'').replace(/</g,'&lt;')}</span><br><strong>Rango de años:</strong> ${data.y1||''}–${data.y2||''}<br><strong>Venues:</strong> ${data.venues||''}<br><strong>Áreas:</strong> ${data.areas||''}<br><strong>Seed/DOI:</strong> ${data.seed||''}</div>`);
+      w.document.write(`<h2>Rúbrica</h2>`);
+      w.document.write(`<table><thead><tr><th>Criterio</th><th>Descripción</th></tr></thead><tbody>
+        <tr><td>C1. Palabras clave y sinónimos</td><td>${rub.c1||''}</td></tr>
+        <tr><td>C2. Construcción booleana</td><td>${rub.c2||''}</td></tr>
+        <tr><td>C3. Semillas y red</td><td>${rub.c3||''}</td></tr>
+        <tr><td>C4. Filtros</td><td>${rub.c4||''}</td></tr>
+        <tr><td>C5. Trazabilidad</td><td>${rub.c5||''}</td></tr>
+      </tbody></table>`);
+      w.document.write(`<p><strong>Puntaje total:</strong> ${rub.total||''} / 15 &nbsp; • &nbsp; <strong>Nivel:</strong> ${rub.nivel||''}</p>`);
+      w.document.write(`<script>window.print()<\/script>`);
+      w.document.write(`</body></html>`);
+      w.document.close();
+    }
+
+    function toast(msg,type){
+      const el=document.createElement('div');
+      el.textContent=msg; el.setAttribute('role','status');
+      el.style.position='fixed'; el.style.right='12px'; el.style.bottom='12px'; el.style.padding='10px 14px'; el.style.borderRadius='10px';
+      el.style.background= type==='err' ? '#3b1021' : type==='ok' ? '#0f3b2c' : '#0f1d3b';
+      el.style.border='1px solid #32407c'; el.style.color='#e8edff'; el.style.zIndex='9999';
+      document.body.appendChild(el); setTimeout(()=>el.remove(), 1800);
+    }
+
+    // Bindings
+    $('#btnGenerar').addEventListener('click', build);
+    $('#btnGenerar2').addEventListener('click', build);
+    $('#btnCopiar').addEventListener('click', copyText);
+    $('#btnCopiar2').addEventListener('click', copyText);
+    $('#btnGuardar').addEventListener('click', save);
+    $('#btnGuardar2').addEventListener('click', save);
+    $('#btnLimpiar').addEventListener('click', clearAll);
+    $('#btnLimpiar2').addEventListener('click', clearAll);
+    $('#btnExport').addEventListener('click', exportTxt);
+    $('#btnPrint').addEventListener('click', printNow);
+    $('#btnAplicarBrand').addEventListener('click', ()=>{ saveBrand(); applyBrand(); });
+    $('#btnRubReset')?.addEventListener('click', ()=>{ ['rubC1','rubC2','rubC3','rubC4','rubC5','rubTotal'].forEach(id=>{ const el=$('#'+id); if(el) el.value=''; }); $('#rubNivel').value='Inicial'; save(); toast('Rúbrica restablecida'); });
+    $('#btnPautaPDF').addEventListener('click', generatePDF);
+
+    ['tema','poblacion','variable','kwES','kwEN','synES','synEN','campoA','campoB','campoC','excluir'].forEach(id=>{
+      const el = $('#'+id); el.addEventListener('change', build); el.addEventListener('keyup', (e)=>{ if(e.key==='Enter') build(); });
+    })
+
+    // Carga inicial
+    load();
+  </script>
+</body>
+</html>
